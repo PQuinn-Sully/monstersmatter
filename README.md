@@ -33,15 +33,35 @@ This dataset includes plenty of columns which describe match context, player sta
 
 ## Data Cleaning and Exploratory Data Analysis
 
+### Data Cleaning
+
 Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstbloodkill`, `firstbloodvictim`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
 
 Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness carefully, which will be done later in the project.
 
 Here is the head of our cleaned dataframe:
-|   | **gameid** | **league** | **result** | **side** | **position** | **killsat20** | **deathsat20** | **assistsat20** | **csat20** | **firstbloodkill** | **firstbloodvictim** | **firsttower** |
-| 
+
+| **gameid** | **league** | **result** | **side** | **position** | **killsat20** | **deathsat20** | **assistsat20** | **csat20** | **firstbloodkill** | **firstbloodvictim** | **firsttower** |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | jng | 2.0 | 2.0 | 3.0 | 116.0 | 0.0 | 0.0 | NaN |
+| ESPORTSTMNT01_2690210 | LCKC | 1 | Red | jng | 1.0 | 1.0 | 5.0 | 142.0 | 0.0 | 0.0 | NaN |
+| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | team | 5.0 | 7.0 | 10.0 | 631.0 | NaN | NaN | 1.0 |
+| ESPORTSTMNT01_2690210 | LCKC | 1 | Red | team | 7.0 | 5.0 | 22.0 | 715.0 | NaN | NaN | 0.0 |
+| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | jng | 1.0 | 0.0 | 0.0 | 148.0 | 0.0 | 0.0 | NaN |
+
+### Univariate Analysis
+
+### Bivariate Analysis
+
+### Interesting Aggregates
+
+
 
 ## Assessment of Missingness
+
+### NMAR Analysis
+
+### Missingness Dependency
 
 `firsttower` is MD in rows where it isnt missing for that player's team
 
