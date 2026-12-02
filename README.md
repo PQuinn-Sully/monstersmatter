@@ -138,12 +138,23 @@ Here is the head of our cleaned dataframe:
 
 ### Univariate Analysis
 
-As part of our data exploration, we've plotted a few distributions of relevant variables to cement our understanding of the data.
+As part of our data exploration, we've plotted a few distributions of relevant variables to cement our understanding of the data (they're interactive!). Here's one of them:
 
 <iframe
   src="assets/Univariate1.html"
   width="800"
   height="600"
+  frameborder="0"
+></iframe>
+
+It appears that the number of kills one would expect a jungler to find in the first 20 minutes of a match is roughly normal with a floor effect and a long rightward tail (presumably for games with some confounding circumstances). This is to be expected, so we can be pretty confident in claiming that this column aligns with reality.
+
+We were also curious about the various esports leagues in our data:
+
+<iframe
+  src="assets/Univariate2.html"
+  width="800"
+  height="800"
   frameborder="0"
 ></iframe>
 
