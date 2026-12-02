@@ -134,7 +134,18 @@ Here is the head of our cleaned dataframe:
   </table>
 </div>
 
+**Note:** Although we could convert the `result`, `firstbloodkill`, `firstbloodvictim`, and `firsttower` columns to boolean since their unique meaningful values are `0` and `1`, we prefer to keep them numeric for modeling purposes later.
+
 ### Univariate Analysis
+
+As part of our data exploration, we've plotted a few distributions of relevant variables to cement our understanding of the data.
+
+<iframe
+  src="assets/Univariate1.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 ### Bivariate Analysis
 
