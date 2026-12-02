@@ -17,4 +17,48 @@ The core question we are interested in is **how a jungler's early-game performan
 
 ### Introduction of Columns
 
-This dataset includes 
+This dataset includes plenty of columns which describe match context, player stats at various timestamps, match outcomes and more from League of Legends esports matches. It has 150,228 rows, each within a 12-row, one-game group representing the 10 players in that game along with each team's overall stats. Below are some descriptions of the columns we're interested in:
+- `gameid`: Unique identifier between matches played. Each unique `gameid` is associated with exactly 12 rows (breakdown of those rows above)
+- `league`: Describes which esports league a match was played in (e.g. League of Legends Continental League)
+- `result`: Indicates whether a particular player/team won or lost. 1 represents a win and 0, a loss.
+- `side`: For a given match, differentiates which team is based in the bottom-left or top-right corners of the map (blue or red respectively).
+- `position`: Identifies which of the 5 positions a player is playing in (top lane, middle lane, bottom lane, support, jungler). Team columns are marked `team` here, and we will only be interested in jungler or team rows.
+- `killsat20`: Quantifies the number of kills a player/team has collected within the first 20 minutes of the match.
+- `deathsat20`: Quantifies the number of deaths a player/team has suffered within the first 20 minutes of the match.
+- `assistsat20`: Quantifies the number of assists a player/team has colelcted within the first 20 minutes of the match.
+- `csat20`: Quantifies the number of minions or jungle monsters a player/team has defeated within the first 20 minutes of the match.
+- `firstbloodkill`: Indicates whether a player/team secured the first kill of that match.
+- `firstbloodvictim`: Indicates whether a player/team suffered the first death of that match.
+- `firsttower`: Indicates whether a team was the first to destroy a tower that match.
+
+## Data Cleaning and Exploratory Data Analysis
+
+Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstbloodkill`, `firstbloodvictim`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
+
+Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness carefully, which will be done later in the project.
+
+Here is the head of our cleaned dataframe:
+|   | **gameid** | **league** | **result** | **side** | **position** | **killsat20** | **deathsat20** | **assistsat20** | **csat20** | **firstbloodkill** | **firstbloodvictim** | **firsttower** |
+| 
+
+## Assessment of Missingness
+
+`firsttower` is MD in rows where it isnt missing for that player's team
+
+## Hypothesis Testing
+
+
+
+## Framing a Prediction Problem
+
+
+
+## Baseline Model
+
+
+
+## Final Model
+
+
+
+## Fairness Analysis
