@@ -27,15 +27,16 @@ This dataset includes plenty of columns which describe match context, player sta
 - `deathsat20`: Quantifies the number of deaths a player/team has suffered within the first 20 minutes of the match.
 - `assistsat20`: Quantifies the number of assists a player/team has colelcted within the first 20 minutes of the match.
 - `csat20`: Quantifies the number of minions or jungle monsters a player/team has defeated within the first 20 minutes of the match.
-- `firstbloodkill`: Indicates whether a player/team secured the first kill of that match.
-- `firstbloodvictim`: Indicates whether a player/team suffered the first death of that match.
+- `firstblood`: Indicates whether a team secured the first kill of that match
+- `firstbloodkill`: Indicates whether a player secured the first kill of that match.
+- `firstbloodvictim`: Indicates whether a player suffered the first death of that match.
 - `firsttower`: Indicates whether a team was the first to destroy a tower that match.
 
 ## Data Cleaning and Exploratory Data Analysis
 
 ### Data Cleaning
 
-Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstbloodkill`, `firstbloodvictim`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
+Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstblood`, `firstbloodkill`, `firstbloodvictim`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
 
 Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness carefully, which will be done later in the project.
 
@@ -54,6 +55,7 @@ Here is the head of our cleaned dataframe:
         <th><strong>deathsat20</strong></th>
         <th><strong>assistsat20</strong></th>
         <th><strong>csat20</strong></th>
+        <th><strong>firstblood</strong></th>
         <th><strong>firstbloodkill</strong></th>
         <th><strong>firstbloodvictim</strong></th>
         <th><strong>firsttower</strong></th>
@@ -70,6 +72,7 @@ Here is the head of our cleaned dataframe:
         <td>2.0</td>
         <td>3.0</td>
         <td>116.0</td>
+        <td>1.0</td>
         <td>0.0</td>
         <td>0.0</td>
         <td>NaN</td>
@@ -86,6 +89,7 @@ Here is the head of our cleaned dataframe:
         <td>142.0</td>
         <td>0.0</td>
         <td>0.0</td>
+        <td>0.0</td>
         <td>NaN</td>
       </tr>
       <tr>
@@ -98,6 +102,7 @@ Here is the head of our cleaned dataframe:
         <td>7.0</td>
         <td>10.0</td>
         <td>631.0</td>
+        <td>1.0</td>
         <td>NaN</td>
         <td>NaN</td>
         <td>1.0</td>
@@ -112,6 +117,7 @@ Here is the head of our cleaned dataframe:
         <td>5.0</td>
         <td>22.0</td>
         <td>715.0</td>
+        <td>0.0</td>
         <td>NaN</td>
         <td>NaN</td>
         <td>0.0</td>
@@ -128,13 +134,14 @@ Here is the head of our cleaned dataframe:
         <td>148.0</td>
         <td>0.0</td>
         <td>0.0</td>
+        <td>0.0</td>
         <td>NaN</td>
       </tr>
     </tbody>
   </table>
 </div>
 
-**Note:** Although we could convert the `result`, `firstbloodkill`, `firstbloodvictim`, and `firsttower` columns to boolean since their unique meaningful values are `0` and `1`, we prefer to keep them numeric for modeling purposes later.
+**Note:** Although we could convert the `result`, `firstblood`, `firstbloodkill`, `firstbloodvictim`, and `firsttower` columns to boolean since their unique meaningful values are `0` and `1`, we prefer to keep them numeric for modeling purposes later.
 
 ### Univariate Analysis
 
@@ -154,15 +161,72 @@ We were also curious about the various esports leagues in our data:
 <iframe
   src="assets/Univariate2.html"
   width="800"
-  height="800"
+  height="700"
   frameborder="0"
 ></iframe>
 
+This breakdown also mostly behaves as expected, but I was surprised at how many leagues there are that hosted between 150 and 200 games in 2022. I would've thought that only a small handful of leagues coordinate the vast majority of professional League of Legends matches, but the data definitely disagrees with that presumption. That said, there doesn't seem to be anything obviously wrong with this distribution either, so we'll accept a small change in our worldview and move on (though we will be seeing a return of this chart later).
+
 ### Bivariate Analysis
+
+I've also done some exploration into how columns interact.
+
+<iframe
+  src="assets/Bivariate1.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+It seems like one is significantly more likely to win a professional League of Legends match if their team manages to secure that match's first kill. This will be handly later on, as it justifies one of my choices of model features.
+
+I was curious how the joing distribution of kills and deaths at the 20 minute mark looked.
+
+<iframe
+  src="assets/Bivariate2.html"
+  width="700"
+  height="700"
+  frameborder="0"
+></iframe>
+
+It seems that most junglers tend to land within the $\text{kills} \le 3$ and $\text{deaths} \le 3$ region in the first 20 minutes, though there certainly are some major exceptions to that rule. I cut off the density histogram to exclude rows outside of $[0, 7] \times [0, 7]$ since that region was so sparse. In fact, as we saw in the Univariate analysis section above, there were players that managed to achieve as many as 14 kills in the first 20 minutes, so it's worth keeping in mind that the tail behavior of this marginal distribution isn't communicated through this heatmap.
 
 ### Interesting Aggregates
 
+Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and also probably interacts in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents winrate.
 
+<table>
+  <thead>
+    <tr>
+      <th>firsttower</th>
+      <th>Mean assists at 20</th>
+      <th>Mean CS at 20</th>
+      <th>Mean deaths at 20</th>
+      <th>Mean kills at 20</th>
+      <th>Win rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.0</td>
+      <td>2.321944</td>
+      <td>122.660217</td>
+      <td>1.681831</td>
+      <td>1.479094</td>
+      <td>0.316153</td>
+    </tr>
+    <tr>
+      <td>1.0</td>
+      <td>3.173667</td>
+      <td>126.543086</td>
+      <td>1.122511</td>
+      <td>1.987258</td>
+      <td>0.683847</td>
+    </tr>
+  </tbody>
+</table>
+
+Its worth noting that the first tower typically falls in the first 7-15 minutes of a League of Legends game, so this aggregate data could reflect both the effect of a jungler's great early play on their team's chance to destroy the first tower **and** the effect of winning the first tower on a jungler's ability to work toward implicit objectives. In either case, some valuable information can be gleaned from this table. Consider a case where a jungler's team has secured the first tower and, at the 20 minute mark, that jungler has 4 assists, 140 creep score, 1 death, and 3 kills. One can reasonably say in that case, assuming that's the only information we have, their probability of winning the match is greater than $68.3%$.   
 
 ## Assessment of Missingness
 
