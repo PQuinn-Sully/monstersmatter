@@ -41,13 +41,98 @@ Unfortunately, we find that after filtering columns and rows, we have about 8,00
 
 Here is the head of our cleaned dataframe:
 
-| **gameid** | **league** | **result** | **side** | **position** | **killsat20** | **deathsat20** | **assistsat20** | **csat20** | **firstbloodkill** | **firstbloodvictim** | **firsttower** |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | jng | 2.0 | 2.0 | 3.0 | 116.0 | 0.0 | 0.0 | NaN |
-| ESPORTSTMNT01_2690210 | LCKC | 1 | Red | jng | 1.0 | 1.0 | 5.0 | 142.0 | 0.0 | 0.0 | NaN |
-| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | team | 5.0 | 7.0 | 10.0 | 631.0 | NaN | NaN | 1.0 |
-| ESPORTSTMNT01_2690210 | LCKC | 1 | Red | team | 7.0 | 5.0 | 22.0 | 715.0 | NaN | NaN | 0.0 |
-| ESPORTSTMNT01_2690210 | LCKC | 0 | Blue | jng | 1.0 | 0.0 | 0.0 | 148.0 | 0.0 | 0.0 | NaN |
+<div style="overflow-x: auto; max-width: 100%;">
+  <table>
+    <thead>
+      <tr>
+        <th><strong>gameid</strong></th>
+        <th><strong>league</strong></th>
+        <th><strong>result</strong></th>
+        <th><strong>side</strong></th>
+        <th><strong>position</strong></th>
+        <th><strong>killsat20</strong></th>
+        <th><strong>deathsat20</strong></th>
+        <th><strong>assistsat20</strong></th>
+        <th><strong>csat20</strong></th>
+        <th><strong>firstbloodkill</strong></th>
+        <th><strong>firstbloodvictim</strong></th>
+        <th><strong>firsttower</strong></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>ESPORTSTMNT01_2690210</td>
+        <td>LCKC</td>
+        <td>0</td>
+        <td>Blue</td>
+        <td>jng</td>
+        <td>2.0</td>
+        <td>2.0</td>
+        <td>3.0</td>
+        <td>116.0</td>
+        <td>0.0</td>
+        <td>0.0</td>
+        <td>NaN</td>
+      </tr>
+      <tr>
+        <td>ESPORTSTMNT01_2690210</td>
+        <td>LCKC</td>
+        <td>1</td>
+        <td>Red</td>
+        <td>jng</td>
+        <td>1.0</td>
+        <td>1.0</td>
+        <td>5.0</td>
+        <td>142.0</td>
+        <td>0.0</td>
+        <td>0.0</td>
+        <td>NaN</td>
+      </tr>
+      <tr>
+        <td>ESPORTSTMNT01_2690210</td>
+        <td>LCKC</td>
+        <td>0</td>
+        <td>Blue</td>
+        <td>team</td>
+        <td>5.0</td>
+        <td>7.0</td>
+        <td>10.0</td>
+        <td>631.0</td>
+        <td>NaN</td>
+        <td>NaN</td>
+        <td>1.0</td>
+      </tr>
+      <tr>
+        <td>ESPORTSTMNT01_2690210</td>
+        <td>LCKC</td>
+        <td>1</td>
+        <td>Red</td>
+        <td>team</td>
+        <td>7.0</td>
+        <td>5.0</td>
+        <td>22.0</td>
+        <td>715.0</td>
+        <td>NaN</td>
+        <td>NaN</td>
+        <td>0.0</td>
+      </tr>
+      <tr>
+        <td>ESPORTSTMNT01_2690210</td>
+        <td>LCKC</td>
+        <td>0</td>
+        <td>Blue</td>
+        <td>jng</td>
+        <td>1.0</td>
+        <td>0.0</td>
+        <td>0.0</td>
+        <td>148.0</td>
+        <td>0.0</td>
+        <td>0.0</td>
+        <td>NaN</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 ### Univariate Analysis
 
