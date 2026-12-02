@@ -1,5 +1,5 @@
 # Monsters Matter
-*Monsters Matter is the capstone data science project of the owner's DSC 80 class at UCSD. It begins with some EDA and continues by conducting hypothesis tests, creating/improving models, and ends with a fairness analysis. The focus of this project is to evaluate the significance of a Jungler's early-game performance on the outcome of a League of Legends match.*
+*Monsters Matter is the capstone data science project of the owner's DSC 80 class at UCSD. It begins with some EDA and continues by conducting hypothesis tests, creating/improving models, and ends with a fairness analysis. The general scope of this project is to evaluate the significance of a Jungler's early-game performance on the outcome of a League of Legends match.*
 
 *Author: Quinn Sullivan*
 
@@ -7,9 +7,9 @@
 
 ### Surrounding Context and Intro to Data
 
-League of Legends (LoL) is an established multiplayer online battle arena (MOBA) game with a long-flourishing esports scene and millions of daily active players. We will work with a data set developed by Oracle's Elixir containing player and match information from thousands of 2022 professional League of Legends (LoL) matches.
+**League of Legends** (LoL) is an established multiplayer online battle arena (MOBA) game with a long-flourishing esports scene and millions of daily active players. We will work with a data set developed by Oracle's Elixir containing player and match information from thousands of 2022 professional League of Legends (LoL) matches.
 
-The information we'll be using largely pertains to the player in their team's **"jungler"** role. This player roams the less-active areas of the arena accumulating resources and occasionally joins their teammates to assist in applying pressure or to counter enemy aggression. The role of the jungler is thus to be the glue that holds their team together, which means that a team's likelihood to win is largely dependent on their jungler's performance.
+The information we'll be using largely pertains to the player in their team's **jungler** role. This player roams the less-active areas of the arena accumulating resources and occasionally joins their teammates to assist in applying pressure or to counter enemy aggression. The role of the jungler is thus to be the glue that holds their team together, which means that a team's likelihood to win is largely dependent on their jungler's performance.
 
 League of Legends (LoL) is also known to be a "snowball-y" game in that when a player contributes to team objectives (i.e. killing an opponent or defeating minions), that player is rewarded with experience points (xp) and gold which makes them more powerful and thus a stronger contributor to team objectives (a player essentially becomes more powerful by doing well). As such, the early part of a League of Legends game is particularly vital to a team's likelihood to win, and it's the part of the game we'll focus on in this project.
 
@@ -38,7 +38,7 @@ This dataset includes plenty of columns which describe match context, player sta
 
 Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstblood`, `firstbloodkill`, `firstbloodvictim`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
 
-Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness carefully, which will be done later in the project.
+Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness *carefully*, which will be done later in the project.
 
 Here is the head of our cleaned dataframe:
 
@@ -145,7 +145,7 @@ Here is the head of our cleaned dataframe:
 
 ### Univariate Analysis
 
-As part of our data exploration, we've plotted a few distributions of relevant variables to cement our understanding of the data (they're interactive!). Here's one of them:
+As part of our data exploration, we've plotted a few distributions of relevant variables to cement our understanding of the data (they're *interactive!*). Here's one of them:
 
 <iframe
   src="assets/Univariate1.html"
@@ -165,7 +165,7 @@ We were also curious about the various esports leagues in our data:
   frameborder="0"
 ></iframe>
 
-This breakdown also mostly behaves as expected, but I was surprised at how many leagues there are that hosted between 150 and 200 games in 2022. I would've thought that only a small handful of leagues coordinate the vast majority of professional League of Legends matches, but the data definitely disagrees with that presumption. That said, there doesn't seem to be anything obviously wrong with this distribution either, so we'll accept a small change in our worldview and move on (though we will be seeing a return of this chart later).
+This breakdown also mostly behaves as expected, but I was surprised at how *many* leagues there are that hosted between 150 and 200 games in 2022. I would've thought that only a small handful of leagues coordinate the vast majority of professional League of Legends matches, but the data definitely disagrees with that presumption. That said, there doesn't seem to be anything *obviously* wrong with this distribution either, so we'll accept a small change in our worldview and move on (though we will be seeing a return of this chart later).
 
 ### Bivariate Analysis
 
@@ -178,7 +178,7 @@ I've also done some exploration into how columns interact.
   frameborder="0"
 ></iframe>
 
-It seems like one is significantly more likely to win a professional League of Legends match if their team manages to secure that match's first kill. This will be handly later on, as it justifies one of my choices of model features.
+It seems like one is **significantly** more likely to win a professional League of Legends match if their team manages to secure that match's first kill. This will be handly later on, as it justifies one of my choices of model features.
 
 I was curious how the joing distribution of kills and deaths at the 20 minute mark looked.
 
@@ -189,7 +189,7 @@ I was curious how the joing distribution of kills and deaths at the 20 minute ma
   frameborder="0"
 ></iframe>
 
-It seems that most junglers tend to land within the $\text{kills} \le 3$ and $\text{deaths} \le 3$ region in the first 20 minutes, though there certainly are some major exceptions to that rule. I cut off the density histogram to exclude rows outside of $[0, 7] \times [0, 7]$ since that region was so sparse. In fact, as we saw in the Univariate analysis section above, there were players that managed to achieve as many as 14 kills in the first 20 minutes, so it's worth keeping in mind that the tail behavior of this marginal distribution isn't communicated through this heatmap.
+It seems that most junglers tend to secure at most 3 kills and suffer at most 3 deaths in the first 20 minutes, though there certainly are some major exceptions to that rule. I cut off the density histogram to exclude players with more than 7 kills or deaths since that region was so sparse. In fact, as we saw in the Univariate analysis section above, there were players that managed to achieve as many as *14 kills* in the first 20 minutes, so it's worth keeping in mind that **the tail behavior of this marginal distribution isn't communicated through this heatmap.**
 
 ### Interesting Aggregates
 
@@ -226,7 +226,7 @@ Given that destroying towers is an explicit objective for a League of Legends te
   </tbody>
 </table>
 
-Its worth noting that the first tower typically falls in the first 7-15 minutes of a League of Legends game, so this aggregate data could reflect both the effect of a jungler's great early play on their team's chance to destroy the first tower **and** the effect of winning the first tower on a jungler's ability to work toward implicit objectives. In either case, some valuable information can be gleaned from this table. Consider a case where a jungler's team has secured the first tower and, at the 20 minute mark, that jungler has 4 assists, 140 creep score, 1 death, and 3 kills. One can reasonably say in that case, assuming that's the only information we have, their probability of winning the match is greater than $68.3%$.   
+Its worth noting that the first tower typically falls in the first 7-15 minutes of a League of Legends game, so this aggregate data could reflect **both** the effect of a jungler's great early play on their team's chance to destroy the first tower **and** the effect of winning the first tower on a jungler's ability to work toward implicit objectives. In either case, some valuable information can be gleaned from this table. Consider a case where a jungler's team has secured the first tower and, at the 20 minute mark, that jungler has 4 assists, 140 creep score, 1 death, and 3 kills. One can reasonably say in that case, assuming that's the only information we have, their probability of winning the match is **greater than 68.3%**.   
 
 ## Assessment of Missingness
 
