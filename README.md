@@ -300,11 +300,22 @@ We'll run a hypothesis test under the null hypothesis that *in any match, a team
   frameborder="0"
 ></iframe>
 
-As one can visually tell, this hypothesis test yielded a p-value of 0, which certainly beats our threshold of statistical significance at p = 0.05. As such, we can reject the null hypothesis. We should be careful not to immediately accept the alternate hypothesis, but rather to conclude that there is some non-trivial relationship between `firstblood` and `result`.
+As one can perhaps visually tell, this hypothesis test yielded a p-value of 0, which certainly beats our threshold of statistical significance at p = 0.05. As such, we can reject the null hypothesis. We should be careful not to immediately accept the alternate hypothesis, but rather to conclude that there is some non-trivial relationship between `firstblood` and `result`.
 
 ## Framing a Prediction Problem
 
+Now we get to the meat and potatoes of this project - prediction! In the folliwng sections, I build and improve a binary classifier that aims to predict whether or not a particular jungler's team wins a game based on some of their key performance metrics at 20 minutes, namely `killsat20`, `assistsat20`, `deathsat20`, `csat20`, `firstblood`, and `firsttower`. The response column is `result` (whether a team ultimately wins or not). The goal of any League of Legends player (besides to have fun, of course) is to **win**, and trying to predict something players tend to care quite a lot about definitely proved to be interesting. The models I make will be evaluated based on accuracy, which is a reasonable metric since we're only dealing with 2 classes and they show up in equal parts.
 
+Part of the reason these features were chosen is that in almost every game, they're known by the 20 minute mark. First blood usually occurs within the first 5-10 minutes of a League of Legends match and the first tower typically falls within the first 15. This means that after 20 minutes have passed since the start of a match, a jungler could theoretically run our model with information that is totally known to have a data-informed idea of whether they're winning or losing.
+
+Before we can start with our models, we need to address the missing values in our data. As was mentioned previously, these missing values are highly dependant on the esports league that a match was played in. However, we won't be using these leagues and the columns are actually missing completely at random with respect to each other, so we may consider dropping any games that occurred in leagues with at least one missing value in their `killsat20`, `assistsat20`, `deathsat20`, `csat20`, `firstblood`, and `firsttower` columns. Before trying this, we have about 50,000 team/jungler rows to work with, and after removing these problematic leagues, we keep 24,860 of them. Although this is an unfortunate loss, this seems like enough rows to build a meaningful model, and it's the least abrasive way I can see of handling these missing values. Below is a modification of a plot available in the univariate analysis section above, where the leagues that contained missing values are marked as "removed".
+
+<iframe
+  src="assets/framing1.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 ## Baseline Model
 
