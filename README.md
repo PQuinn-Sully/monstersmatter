@@ -40,6 +40,8 @@ Because we're only interested in the above columns, we first throw away all colu
 
 Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and over 25,000 missing values in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness *carefully*, which will be done later in the project.
 
+One of these rows, `firsttower`, is actually missing by design in some rows. It's only marked at the team-level, so we can give the rows that correspond with an individual member of that team a `firsttower` value based on what their team has. If their team's value is missing, we'll keep individual players' values missing too. We'll have to remember that this means *this player's team claimed the first tower*, not this player themselves.
+
 Here is the head of our cleaned dataframe:
 
 <div style="overflow-x: auto; max-width: 100%;">
@@ -75,7 +77,7 @@ Here is the head of our cleaned dataframe:
         <td>1.0</td>
         <td>0.0</td>
         <td>0.0</td>
-        <td>NaN</td>
+        <td>1.0</td>
       </tr>
       <tr>
         <td>ESPORTSTMNT01_2690210</td>
@@ -90,7 +92,7 @@ Here is the head of our cleaned dataframe:
         <td>0.0</td>
         <td>0.0</td>
         <td>0.0</td>
-        <td>NaN</td>
+        <td>0.0</td>
       </tr>
       <tr>
         <td>ESPORTSTMNT01_2690210</td>
@@ -135,7 +137,7 @@ Here is the head of our cleaned dataframe:
         <td>0.0</td>
         <td>0.0</td>
         <td>0.0</td>
-        <td>NaN</td>
+        <td>0.0</td>
       </tr>
     </tbody>
   </table>
@@ -232,9 +234,55 @@ Its worth noting that the first tower typically falls in the first 7-15 minutes 
 
 ### NMAR Analysis
 
+We don't have much reason to believe that any columns of interest are not missing at random (NMAR). This is because, for each column, missing values almost exclusively depend on which league that match was played in. There's no good reason a particular league/column combination would be so skewed that its missingness is dependant on its value, so I conclude there's no NMAR columns in our data. Below is a table that shows the only leagues with missingness that isn't predicted solely on their league (that is, either their missingness frequency in the `killsat20`, `assistsat20`, `deathsat20` and `csat20` columns aren't all equal or their `firstbloodkill` and `firstbloodvictim` missingness frequency aren't equal).
+
+<table>
+  <thead>
+    <tr>
+      <th>League</th>
+      <th>assistsat20</th>
+      <th>csat20</th>
+      <th>deathsat20</th>
+      <th>firstblood</th>
+      <th>firstbloodkill</th>
+      <th>firstbloodvictim</th>
+      <th>firsttower</th>
+      <th>gameid</th>
+      <th>killsat20</th>
+      <th>position</th>
+      <th>result</th>
+      <th>side</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th>ASCI</th><td>296</td><td>296</td><td>296</td><td>148</td><td>148</td><td>296</td><td>296</td><td>0</td><td>296</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th>DCup</th><td>300</td><td>300</td><td>300</td><td>150</td><td>150</td><td>300</td><td>300</td><td>0</td><td>300</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th>LDL</th><td>3756</td><td>3756</td><td>3756</td><td>1880</td><td>1880</td><td>3756</td><td>3714</td><td>0</td><td>3756</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th>LPL</th><td>3144</td><td>3144</td><td>3144</td><td>1572</td><td>1572</td><td>3144</td><td>1582</td><td>0</td><td>3144</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><th>WLDs</th><td>56</td><td>56</td><td>56</td><td>28</td><td>310</td><td>338</td><td>310</td><td>0</td><td>56</td><td>0</td><td>0</td><td>0</td></tr>
+  </tbody>
+</table>
+
 ### Missingness Dependency
 
-`firsttower` is MD in rows where it isnt missing for that player's team
+In order to know which missing values are safe to drop and/or impute (beyond the `firsttower` ones that were missing by design), I performed a permutation test to determine whether or not missingness in `killsat20` is affected by the values in `firstblood`. For this permutation test, the null hypothesis is *missingness in a row's* `killsat20` *value is not affected by that row's* `firstblood` *value*. The alternate hypothesis is *missingness in a row's* `killsat20` *value is affected by that row's* `firstblood` *value*. We found a p-value of 0.958, which means we fail to reject the null hypothesis and conclude that the `killsat20` column is missing completely at random (MCAR) with respect to the `firstblood` column. Below is the distribution that arose from this permutation test:
+
+<iframe
+  src="assets/Missingness1.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+Earlier, I claimed that the values of the `league` column were the largest factor in whether certain entries are missing. This claim didn't come from nowhere, I arrived there by performing the same kind of permutation test for each non-`league` column with missing values and conditioning on `league`. For example, below is the distribution of simulated Total Variation Distance (TVD) under the null hypothesis that *missingness in a row's* `firsttower` *value is not affected by that row's* `league` *value*. It achieved a p-value of 0.001, so we can reject this null hypothesis to conlcude that the `firsttower` column is missing at random (MAR) with repesct to `league`.
+
+<iframe
+  src="assets/Missingness2.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
 
 ## Hypothesis Testing
 
