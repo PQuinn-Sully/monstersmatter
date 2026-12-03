@@ -286,7 +286,18 @@ Earlier, I claimed that the values of the `league` column were the largest facto
 
 ## Hypothesis Testing
 
+In the bivariate analysis of the exploratory data analysis section, we saw that teams who managed to secure the first kill of the match seemed to have a higher chance of winning. Let's investigate whether this correlation is a meaningful pattern - not due to mere chance.
 
+We'll run a hypothesis test under the null hypothesis that *in any match, a team's* `firstblood` *value has no impact on that team's* `result` *value* (recall `result` indicates whether or not a team won that match). The alternate hypothesis will be that *in any match, a team's* `firstblood` *value has a positive impact on that team's* `result` *value*. In a world where the null hypothesis is true, we expect that any team has a 50% chance of securing first blood and a 50% chance of winning. Under this model, we generated 10,000 synthetic datasets each with as many games as our original dataset, and tracked the unexpected uplift in proportion of first-blood-achieving teams who won. Below is that distribution along with that uplift from our original dataset.
+
+<iframe
+  src="assets/Missingness2.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
+
+As one can visually tell, this hypothesis test yielded a p-value of 0, which certainly beats our threshold of statistical significance at p = 0.05. As such, we can reject the null hypothesis. We should be careful not to immediately accept the alternate hypothesis, but rather to conclude that there is some non-trivial relationship between `firstblood` and `result`.
 
 ## Framing a Prediction Problem
 
