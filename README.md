@@ -196,37 +196,38 @@ It seems that most junglers tend to secure at most 3 kills and suffer at most 3 
 ### Interesting Aggregates
 
 Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and also probably interacts in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents winrate.
-
-<table>
-  <thead>
-    <tr>
-      <th>firsttower</th>
-      <th>Mean assists at 20</th>
-      <th>Mean CS at 20</th>
-      <th>Mean deaths at 20</th>
-      <th>Mean kills at 20</th>
-      <th>Win rate</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>0.0</td>
-      <td>2.321944</td>
-      <td>122.660217</td>
-      <td>1.681831</td>
-      <td>1.479094</td>
-      <td>0.316153</td>
-    </tr>
-    <tr>
-      <td>1.0</td>
-      <td>3.173667</td>
-      <td>126.543086</td>
-      <td>1.122511</td>
-      <td>1.987258</td>
-      <td>0.683847</td>
-    </tr>
-  </tbody>
-</table>
+<div style="overflow-x: auto; max-width: 100%;">
+  <table>
+    <thead>
+      <tr>
+        <th>firsttower</th>
+        <th>Mean assists at 20</th>
+        <th>Mean CS at 20</th>
+        <th>Mean deaths at 20</th>
+        <th>Mean kills at 20</th>
+        <th>Win rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>0.0</td>
+        <td>2.321944</td>
+        <td>122.660217</td>
+        <td>1.681831</td>
+        <td>1.479094</td>
+        <td>0.316153</td>
+      </tr>
+      <tr>
+        <td>1.0</td>
+        <td>3.173667</td>
+        <td>126.543086</td>
+        <td>1.122511</td>
+        <td>1.987258</td>
+        <td>0.683847</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
 Its worth noting that the first tower typically falls in the first 7-15 minutes of a League of Legends game, so this aggregate data could reflect **both** the effect of a jungler's great early play on their team's chance to destroy the first tower **and** the effect of winning the first tower on a jungler's ability to work toward implicit objectives. In either case, some valuable information can be gleaned from this table. Consider a case where a jungler's team has secured the first tower and, at the 20 minute mark, that jungler has 4 assists, 140 creep score, 1 death, and 3 kills. One can reasonably say in that case, assuming that's the only information we have, their probability of winning the match is **greater than 68.3%**.   
 
@@ -236,32 +237,34 @@ Its worth noting that the first tower typically falls in the first 7-15 minutes 
 
 We don't have much reason to believe that any columns of interest are not missing at random (NMAR). This is because, for each column, missing values almost exclusively depend on which league that match was played in. There's no good reason a particular league/column combination would be so skewed that its missingness is dependant on its value, so I conclude there's no NMAR columns in our data. Below is a table that shows the only leagues with missingness that isn't predicted solely on their league (that is, either their missingness frequency in the `killsat20`, `assistsat20`, `deathsat20` and `csat20` columns aren't all equal or their `firstbloodkill` and `firstbloodvictim` missingness frequency aren't equal).
 
-<table>
-  <thead>
-    <tr>
-      <th>League</th>
-      <th>assistsat20</th>
-      <th>csat20</th>
-      <th>deathsat20</th>
-      <th>firstblood</th>
-      <th>firstbloodkill</th>
-      <th>firstbloodvictim</th>
-      <th>firsttower</th>
-      <th>gameid</th>
-      <th>killsat20</th>
-      <th>position</th>
-      <th>result</th>
-      <th>side</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr><th>ASCI</th><td>296</td><td>296</td><td>296</td><td>148</td><td>148</td><td>296</td><td>296</td><td>0</td><td>296</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>DCup</th><td>300</td><td>300</td><td>300</td><td>150</td><td>150</td><td>300</td><td>300</td><td>0</td><td>300</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>LDL</th><td>3756</td><td>3756</td><td>3756</td><td>1880</td><td>1880</td><td>3756</td><td>3714</td><td>0</td><td>3756</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>LPL</th><td>3144</td><td>3144</td><td>3144</td><td>1572</td><td>1572</td><td>3144</td><td>1582</td><td>0</td><td>3144</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><th>WLDs</th><td>56</td><td>56</td><td>56</td><td>28</td><td>310</td><td>338</td><td>310</td><td>0</td><td>56</td><td>0</td><td>0</td><td>0</td></tr>
-  </tbody>
-</table>
+<div style="overflow-x: auto; max-width: 100%;">
+  <table>
+    <thead>
+      <tr>
+        <th>League</th>
+        <th>assistsat20</th>
+        <th>csat20</th>
+        <th>deathsat20</th>
+        <th>firstblood</th>
+        <th>firstbloodkill</th>
+        <th>firstbloodvictim</th>
+        <th>firsttower</th>
+        <th>gameid</th>
+        <th>killsat20</th>
+        <th>position</th>
+        <th>result</th>
+        <th>side</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th>ASCI</th><td>296</td><td>296</td><td>296</td><td>148</td><td>148</td><td>296</td><td>296</td><td>0</td><td>296</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>DCup</th><td>300</td><td>300</td><td>300</td><td>150</td><td>150</td><td>300</td><td>300</td><td>0</td><td>300</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>LDL</th><td>3756</td><td>3756</td><td>3756</td><td>1880</td><td>1880</td><td>3756</td><td>3714</td><td>0</td><td>3756</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>LPL</th><td>3144</td><td>3144</td><td>3144</td><td>1572</td><td>1572</td><td>3144</td><td>1582</td><td>0</td><td>3144</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><th>WLDs</th><td>56</td><td>56</td><td>56</td><td>28</td><td>310</td><td>338</td><td>310</td><td>0</td><td>56</td><td>0</td><td>0</td><td>0</td></tr>
+    </tbody>
+  </table>
+</div>
 
 ### Missingness Dependency
 
