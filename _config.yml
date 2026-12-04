@@ -1,4 +1,6 @@
 theme: minima
+title: ""
+header_pages: []
 
 minima:
   skin: dark
