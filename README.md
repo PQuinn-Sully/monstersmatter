@@ -1,5 +1,6 @@
 ---
-title: false
+layout: default
+permalink: /
 ---
 
 # Monsters Matter
