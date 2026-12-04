@@ -1,4 +1,3 @@
-# Monsters Matter
 *This is the capstone data science project of the owner's DSC 80 class at UCSD. It begins with some EDA and continues by conducting hypothesis tests, creating/improving models, and ends with a fairness analysis. The general scope of this project is to evaluate the significance of a Jungler's early-game performance on the outcome of a League of Legends match.*
 
 *Author: Quinn Sullivan*
