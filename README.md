@@ -14,16 +14,16 @@ permalink: /
 
 **League of Legends** (LoL) is an established multiplayer online battle arena (MOBA) game with a long-flourishing esports scene and millions of daily active players. We will work with a data set developed by Oracle's Elixir containing player and match information from thousands of 2022 professional League of Legends (LoL) matches.
 
-The information we'll be using largely pertains to the player in their team's **jungler** role. This player roams the less-active areas of the arena accumulating resources and occasionally joins their teammates to assist in applying pressure or to counter enemy aggression. The role of the jungler is thus to be the glue that holds their team together, which means that a team's likelihood to win is largely dependent on their jungler's performance.
+The information we'll be using largely pertains to the player in a team's **jungler** role. This player roams the less-active areas of the arena accumulating resources and occasionally joins their teammates to assist in applying pressure or to counter enemy aggression. The role of the jungler is thus to be the glue that holds their team together, which means that a team's likelihood to win is largely dependent on their jungler's performance.
 
 League of Legends (LoL) is also known to be a *snowball-y* game in that when a player contributes to team objectives (i.e. killing an opponent or defeating minions), that player is rewarded with experience points (xp) and gold which makes them more powerful and thus a stronger contributor to team objectives (a player essentially becomes more powerful by doing well, which begets doing even more well). As such, **the early part of a League of Legends game is particularly vital to a team's likelihood to win**, and it's the part of the game we'll focus on in this project.
 
-The core question we are interested in is **how a jungler's early-game performance relates to key team performance metrics and match outcomes**. We will find our answer by employing data analysis techniques to examine the association between a jungler's early-game performance and their team's winning chances. Then I build and improve a classifier to predict whether a team's jungler wins, using
+The core question we are interested in is **how a jungler's early-game performance relates to key team performance metrics and match outcomes**. We will find our answer by employing data analysis techniques to examine the association between a jungler's early-game performance and their team's winning chances. Then we'll build and improve a classifier to predict whether a team's jungler wins, using
 jungler performance and team-level indicators as features. This predictive model can elevate a team's strategic decision-making through the mid-game by informing their jungler of the most important of their duties and identifying how much risk a team needs to take to maximize their winning chances.
 
 ### Introduction of Columns
 
-This dataset includes plenty of columns which describe match context, player stats at various timestamps, match outcomes and more from League of Legends esports matches. It has 150,228 rows, each within a 12-row, one-game group representing the 10 players in that game along with each team's overall stats. Below are some descriptions of the columns we're interested in:
+This dataset includes plenty of columns which describe match context, player stats at various timestamps, match outcomes and more from League of Legends esports matches. It has 150,228 rows, each within a 12-row, one-game group representing the 10 players who played in that match along with each team's overall stats. Below are some descriptions of the columns we're interested in:
 - `gameid`: Unique identifier between matches played. Each unique `gameid` is associated with exactly 12 rows (breakdown of those rows above)
 - `league`: Describes which esports league a match was played in (e.g. League of Legends Continental League)
 - `result`: Indicates whether a particular player/team won or lost. 1 represents a win and 0, a loss.
@@ -40,11 +40,11 @@ This dataset includes plenty of columns which describe match context, player sta
 
 ### Data Cleaning
 
-Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstblood`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since that's the only position we're interested in.
+Because we're only interested in the above columns, we first throw away all columns other than `gameid`, `league`, `result`, `side`, `position`, `killsat20`, `deathsat20`, `assistsat20`, `csat20`, `firstblood`, and `firsttower`. We'll only keep rows corresponding to team rows and Jungler player rows since we're only interested in jungler and team-level information.
 
-Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and **over 25,000 missing values** in another three. Because our filtered data only has about 50,000 rows, we'll have to handle this missingness *carefully*, which will be done later in the project.
+Unfortunately, we find that after filtering columns and rows, we have about 8,000 missing values in four of our columns and **over 25,000 missing values** in another three. Because we only have about 50,000 rows of filtered data, we'll have to handle this missingness *carefully*, which will be done later in the project.
 
-One of these rows, `firsttower`, is actually *missing by design* in some rows. It's only marked at the team-level, so we can give the rows that correspond with an individual member of that team a `firsttower` value based on what their team has. If their team's value is missing, we'll keep individual players' values missing too. We'll have to remember that this means *this player's team claimed the first tower*, not this player themselves.
+One of these rows, `firsttower`, is actually *missing by design* in some rows. It's only marked at the team-level, so we can give a team's jungler their own `firsttower` value based on what's present for their team. If their team's value is missing, we'll keep individual players' values missing too. We'll have to remember that this means *this player's team claimed the first tower*, not this player themselves.
 
 Here is the head of our cleaned dataframe:
 
@@ -159,7 +159,7 @@ We were also curious about the various esports leagues in our data:
   frameborder="0"
 ></iframe>
 
-This breakdown also mostly behaves as expected, but I was surprised at how *many* leagues there are that hosted between 150 and 200 games in 2022. I would've thought that only a small handful of leagues coordinate the vast majority of professional League of Legends matches, but the data definitely disagrees with that presumption. That said, there doesn't seem to be anything *obviously* wrong with this distribution either, so we'll accept a small change in our worldview and move on (though we will be seeing a return of this chart later).
+This breakdown also mostly behaves as expected, but I was surprised at how *many* leagues there are that hosted between 150 and 200 games in 2022. I would've thought that only a small handful of leagues coordinate the vast majority of professional League of Legends matches, but the data definitely disagrees with that presumption. That said, there doesn't seem to be anything *obviously* wrong with this distribution either, so I'll accept a small change in our worldview and move on (note that we will see a return of this chart later).
 
 ### Bivariate Analysis
 
@@ -172,9 +172,9 @@ I've also done some exploration into how columns interact.
   frameborder="0"
 ></iframe>
 
-It seems like one is **significantly** more likely to win a professional League of Legends match if their team manages to secure that match's first kill. This observation is helpful - we will verify its meaning later on, justifying its use as a model feature.
+It seems like one is **significantly** more likely to win a professional League of Legends match if their team manages to secure that match's first kill. This observation is helpful - we will verify this interpretation later on, justifying its use as a model feature.
 
-I was curious how the joint distribution of kills and deaths at the 20 minute mark looked.
+I was also curious how the joint distribution of kills and deaths at the 20 minute mark looked.
 
 <iframe
   src="assets/Bivariate2.html"
@@ -187,7 +187,7 @@ It seems that most junglers tend to secure at most 3 kills and suffer at most 3 
 
 ### Interesting Aggregates
 
-Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and also probably interacts in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents win rate.
+Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and it may also interact in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents win rate.
 <div style="overflow-x: auto; max-width: 100%;">
   <table>
     <thead>
@@ -227,11 +227,11 @@ It's worth noting that the first tower typically falls in the first 7-15 minutes
 
 ### NMAR Analysis
 
-We don't have much reason to believe that any columns of interest are not missing at random (NMAR). In part, this is because for each column, *missing values almost exclusively depend on which league that match was played in*. There's no good reason a particular league/column combination would be so skewed that its missingness is dependent on its value. It seems plausible that the data collection process simply differed in granularity between leagues and/or matches. Because of this, and because we don't have any good reason to suspect missingness may depend on the values themselves, **we can relatively safely assume there are no NMAR columns in our data**.
+We don't have much reason to believe that any columns of interest are not missing at random (NMAR). In part, this is because for each column, *missing values almost exclusively depend on which league that match was played in*. There's no good reason a particular league would have column values which are so skewed that their missingness depends this often on their values. It seems plausible that the data collection process simply differed in granularity between leagues and/or matches. Because of this, and because we don't have any good reason to suspect missingness may depend on the values themselves, **we can relatively safely assume there are no NMAR columns in our data**.
 
 ### Missingness Dependency
 
-In order to know which missing values are safe to drop and/or impute (beyond the `firsttower` ones that were missing by design), I performed a permutation test to determine whether or not missingness in `killsat20` is affected by the values in `firstblood`. For this permutation test, the null hypothesis is *missingness in a row's* `killsat20` *value is not affected by that row's* `firstblood` *value*. The alternate hypothesis is *missingness in a row's* `killsat20` *value is affected by that row's* `firstblood` *value*. We found a p-value of **0.95**, which means we fail to reject the null hypothesis and conclude that the `killsat20` column is missing completely at random (MCAR) with respect to the `firstblood` column. Below is the distribution that arose from this permutation test:
+In order to know which missing values are safe to drop and/or impute (beyond the `firsttower` ones that were missing by design), we can perform a permutation test to determine whether or not missingness in `killsat20` is affected by the values in `firstblood`. For this permutation test, the null hypothesis is *Missingness in a row's* `killsat20` *value is not affected by that row's* `firstblood` *value*. The alternate hypothesis is *Missingness in a row's* `killsat20` *value is affected by that row's* `firstblood` *value*. After running this permutation test using 1,000 permutations, we found a p-value of **0.95** which means we fail to reject the null hypothesis and conclude that the `killsat20` column is missing completely at random (MCAR) with respect to the `firstblood` column. Below is the distribution that arose from this permutation test:
 
 <iframe
   src="assets/Missingness1.html"
@@ -240,7 +240,7 @@ In order to know which missing values are safe to drop and/or impute (beyond the
   frameborder="0"
 ></iframe>
 
-Earlier, I claimed that the values of the `league` column were the largest factor in whether certain entries are missing. This claim didn't come from nowhere, I arrived there by performing the same kind of permutation test for each non-`league` column with missing values and conditioning on `league`. For example, below is the distribution of simulated Total Variation Distance (TVD) under the null hypothesis that *missingness in a row's* `firsttower` *value is not affected by that row's* `league` *value*. It achieved a p-value of **0.0**, so we can reject this null hypothesis to conclude that the `firsttower` column is missing at random (MAR) with respect to `league`.
+Earlier, I claimed that the values of the `league` column were the largest factor in whether certain entries are missing. This claim didn't come from nowhere; I arrived there by performing the same kind of permutation test for each non-`league` column with missing values and conditioning on `league`. For example, below is the distribution of simulated Total Variation Distance (TVD) under the null hypothesis that *Missingness in a row's* `firsttower` *value is not affected by that row's* `league` *value*. It achieved a p-value of **0.0** after 1,000 permutations, so we can reject this null hypothesis to conclude that the `firsttower` column is missing at random (MAR) with respect to `league`.
 
 <iframe
   src="assets/Missingness2.html"
