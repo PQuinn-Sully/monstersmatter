@@ -23,13 +23,13 @@ This dataset includes plenty of columns which describe match context, player sta
 - `league`: Describes which esports league a match was played in (e.g. League of Legends Continental League)
 - `result`: Indicates whether a particular player/team won or lost. 1 represents a win and 0, a loss.
 - `side`: For a given match, differentiates which team is based in the bottom-left or top-right corners of the map (blue or red respectively).
-- `position`: Identifies which of the 5 positions a player is playing in (top lane, middle lane, bottom lane, support, jungler). Team columns are marked `team` here, and we will only be interested in jungler or team rows.
+- `position`: Identifies which of the 5 positions a player is playing in (top lane, middle lane, bottom lane, support, jungler). Team rows are marked `team` here, and we will only be interested in jungler or team rows.
 - `killsat20`: Quantifies the number of kills a player/team has collected within the first 20 minutes of the match.
 - `deathsat20`: Quantifies the number of deaths a player/team has suffered within the first 20 minutes of the match.
 - `assistsat20`: Quantifies the number of assists a player/team has collected within the first 20 minutes of the match.
 - `csat20`: Quantifies the number of minions or jungle monsters a player/team has defeated within the first 20 minutes of the match.
 - `firstblood`: Indicates whether a team secured the first kill of that match
-- `firsttower`: Indicates whether a team was the first to destroy a tower that match.
+- `firsttower`: Indicates whether a team was the first to destroy a tower that in match.
 
 ## Data Cleaning and Exploratory Data Analysis
 
@@ -182,7 +182,7 @@ It seems that most junglers tend to secure at most 3 kills and suffer at most 3 
 
 ### Interesting Aggregates
 
-Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and also probably interacts in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents winrate.
+Given that destroying towers is an explicit objective for a League of Legends team, it almost certainly has an effect on a team's likelihood to win and also probably interacts in meaningful ways with players' implicit objectives. Below is some aggregate data: the first column represents whether or not a jungler's team managed to destroy the first tower in that match, the next few represent some of that jungler's implicit objectives, and the final column represents win rate.
 <div style="overflow-x: auto; max-width: 100%;">
   <table>
     <thead>
@@ -226,7 +226,7 @@ We don't have much reason to believe that any columns of interest are not missin
 
 ### Missingness Dependency
 
-In order to know which missing values are safe to drop and/or impute (beyond the `firsttower` ones that were missing by design), I performed a permutation test to determine whether or not missingness in `killsat20` is affected by the values in `firstblood`. For this permutation test, the null hypothesis is *missingness in a row's* `killsat20` *value is not affected by that row's* `firstblood` *value*. The alternate hypothesis is *missingness in a row's* `killsat20` *value is affected by that row's* `firstblood` *value*. We found a p-value of **0.958**, which means we fail to reject the null hypothesis and conclude that the `killsat20` column is missing completely at random (MCAR) with respect to the `firstblood` column. Below is the distribution that arose from this permutation test:
+In order to know which missing values are safe to drop and/or impute (beyond the `firsttower` ones that were missing by design), I performed a permutation test to determine whether or not missingness in `killsat20` is affected by the values in `firstblood`. For this permutation test, the null hypothesis is *missingness in a row's* `killsat20` *value is not affected by that row's* `firstblood` *value*. The alternate hypothesis is *missingness in a row's* `killsat20` *value is affected by that row's* `firstblood` *value*. We found a p-value of **0.95**, which means we fail to reject the null hypothesis and conclude that the `killsat20` column is missing completely at random (MCAR) with respect to the `firstblood` column. Below is the distribution that arose from this permutation test:
 
 <iframe
   src="assets/Missingness1.html"
@@ -235,7 +235,7 @@ In order to know which missing values are safe to drop and/or impute (beyond the
   frameborder="0"
 ></iframe>
 
-Earlier, I claimed that the values of the `league` column were the largest factor in whether certain entries are missing. This claim didn't come from nowhere, I arrived there by performing the same kind of permutation test for each non-`league` column with missing values and conditioning on `league`. For example, below is the distribution of simulated Total Variation Distance (TVD) under the null hypothesis that *missingness in a row's* `firsttower` *value is not affected by that row's* `league` *value*. It achieved a p-value of 0.001, so we can reject this null hypothesis to conclude that the `firsttower` column is missing at random (MAR) with respect to `league`.
+Earlier, I claimed that the values of the `league` column were the largest factor in whether certain entries are missing. This claim didn't come from nowhere, I arrived there by performing the same kind of permutation test for each non-`league` column with missing values and conditioning on `league`. For example, below is the distribution of simulated Total Variation Distance (TVD) under the null hypothesis that *missingness in a row's* `firsttower` *value is not affected by that row's* `league` *value*. It achieved a p-value of **0.0**, so we can reject this null hypothesis to conclude that the `firsttower` column is missing at random (MAR) with respect to `league`.
 
 <iframe
   src="assets/Missingness2.html"
@@ -289,11 +289,11 @@ I created a simple baseline model to begin with, a **binary logistic classifier*
 - `kdat20` (**engineered**): Kill/death ratio of a jungler at 20 minutes, quantitative. Zero death junglers given 1 death so as to not divide by 0.
 - `adat20` (**engineered**): Assist/death ratio of a jungler at 20 minutes, quantitative. Zero death junglers given 1 death so as to not divide by 0. 
 
-After training using a train/test split of 80%/20%, the model demonstrated an accuracy of **0.712** on the training data and **0.709** on test data. There is little reason to think this model has overfit the data, because not only is it a very simple model, but also because these accuracy numbers are so close. It's a promising sign that such a simple model correctly classified ~70% of points - **let's try to improve the model and squeeze some extra performance out**. 
+After training using a train/test split of 80%/20%, the model demonstrated an accuracy of **0.717** on the training data and **0.728** on test data. There is little reason to think this model has overfit the data, because not only is it a very simple model, but also because these accuracy numbers are so close. It's a promising sign that such a simple model correctly classified ~70% of points - **let's try to improve the model and squeeze some extra performance out**. 
 
 ## Final Model
 
-We'll improve our model by upgrading to a **random forest classifier**, which is better in many ways to our binary logistic classification model, but comes with some hazards. The major advantage that a random forest classifier has over binary logistic classification is that its decision boundary can be arbitrarily complicated - it need not always be a hyperplane as in the logistic classification case. Although this is a great improvement in *theory*, random forests come with some additional considerations. Firstly, there is heightened risk that we can overfit our data, so we'll use **8-fold cross validation** in training. We also now have a hyperparameter to choose, which I'll get explain our process for later. For this final model, we'll use two new engineered features so our list of features now looks like this:
+We'll improve our model by upgrading to a **random forest classifier**, which is better in many ways to our binary logistic classification model, but comes with some hazards. The major advantage that a random forest classifier has over binary logistic classification is that its decision boundary can be arbitrarily complicated - it need not always be a hyperplane as in the logistic classification case. Although this is a great improvement in *theory*, random forests come with some additional considerations. Firstly, there is heightened risk that we can overfit our data, so we'll use **8-fold cross-validation** in training. We also now have a hyperparameter to choose, which I'll explain our process for later. For this final model, we'll use two new engineered features so our list of features now looks like this:
 
 - `killsat20`: Number of kills a jungler has at 20 minutes into the match, quantitative.
 - `assistsat20`: Number of assists a jungler has at 20 minutes into the match, quantitative.
@@ -308,7 +308,7 @@ We'll improve our model by upgrading to a **random forest classifier**, which is
 
 I added `fb_and_killsat20` to have a single metric that could describe, among teams who have an early advantage, the amount by which that team's jungler is contributing to that advantage. The `ka_per_d2_at20` column serves a similar but different purpose, as it loosely describes how well a jungler works with their team.
 
-Our random forest classifier uses a hyperparameter `max_depth`, which dictates the maximum number of "cuts" we can make to successive sub-regions of our data. I performed a hyperparameter search for the best choice of `max_depth` between 1 and 14 (inclusive) to find that a `max_depth` of **3** is optimal, justifying my choice based on the mean accuracy over the validation sets for each of our 8 folds. Below is a visualization of the mean validation accuracy for each choice of `max_depth`:
+Our random forest classifier uses a hyperparameter `max_depth`, which dictates the maximum number of "cuts" we can make to successive sub-regions of our data. I performed a hyperparameter search for the best choice of `max_depth` between 1 and 14 (inclusive) to find that a `max_depth` of **5** is optimal, justifying my choice based on the mean accuracy over the validation sets for each of our 8 folds. Below is a visualization of the mean validation accuracy for each choice of `max_depth`:
 
 <iframe
   src="assets/Finalmodel1.html"
@@ -317,7 +317,7 @@ Our random forest classifier uses a hyperparameter `max_depth`, which dictates t
   frameborder="0"
 ></iframe>
 
-Unfortunately, *this model performed worse than the binary logistic regression model*, achieving a mean validation accuracy of **0.712** across the 8 folds and a test accuracy of **0.703**. The deadline for this project is close enough that I'm going to leave the final model here, but perhaps I'll come back and try to continue improving it in the future.
+Unfortunately, *this model performed about as well as the binary logistic regression model*, achieving a mean validation accuracy of **0.713** across the 8 folds and a test accuracy of **0.725**. The deadline for this project is close enough that I'm going to leave the final model here, but perhaps I'll come back and try to continue improving it in the future.
 
 ## Fairness Analysis
 
@@ -325,5 +325,4 @@ It's important that a model performs reasonably well for each "group" it aims to
 
 To conduct this fairness analysis, we will compare using recall, which checks the proportion of correctly predicted wins per actual number of wins. Our null hypothesis is *Our model should deliver the same recall for **group A** as **group B**, and any observed difference is due to random chance*, whereas our alternative hypothesis is *Our model is less likely to correctly predict a win for members of **group A** than it is for those in **group B***. We'll take p = 0.05 as our level of statistical significance.
 
-After running this test, we arrived at a p value of **0.0054**, so we can reject the null hypothesis and conclude that something non-trivial must be happening to cause the difference in recall between group A and group B.
-**TODO GO THROUGH PRINT STATEMENTS IN NOTEBOOK, ADD SOME PLOTS WHERE THEY'D BE NICE, GO THROUGH WEBSITE WORDS AND STYLE, CROSS-CHECK WITH GOOD EXAMPLE, WHEN READY TO TURN IN MAKE SURE PLOTS MATCH WITH NOTEBOOK**
+After running this test, we arrived at a p-value of **0.0**, so we can reject the null hypothesis and conclude that something non-trivial must be happening to cause the difference in recall between group A and group B.
